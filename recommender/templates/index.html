@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI Movie Recommendation</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+
+            min-height:100vh;
+
+            display:flex;
+
+            justify-content:center;
+
+            align-items:center;
+
+            background:linear-gradient(
+                135deg,
+                #0f2027,
+                #203a43,
+                #2c5364
+            );
+
+            overflow:hidden;
+        }
+
+        body::before{
+
+            content:'';
+
+            position:absolute;
+
+            width:350px;
+            height:350px;
+
+            background:rgba(0,255,255,0.15);
+
+            border-radius:50%;
+
+            top:-100px;
+            left:-100px;
+
+            filter:blur(70px);
+        }
+
+        body::after{
+
+            content:'';
+
+            position:absolute;
+
+            width:300px;
+            height:300px;
+
+            background:rgba(255,0,255,0.15);
+
+            border-radius:50%;
+
+            bottom:-100px;
+            right:-100px;
+
+            filter:blur(70px);
+        }
+
+        .container{
+
+            position:relative;
+
+            width:420px;
+
+            padding:30px;
+
+            border-radius:25px;
+
+            background:rgba(255,255,255,0.08);
+
+            backdrop-filter:blur(15px);
+
+            border:1px solid rgba(255,255,255,0.15);
+
+            box-shadow:0 8px 32px rgba(0,0,0,0.4);
+
+            text-align:center;
+
+            animation:fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn{
+
+            from{
+                opacity:0;
+                transform:translateY(20px);
+            }
+
+            to{
+                opacity:1;
+                transform:translateY(0);
+            }
+        }
+
+        h1{
+
+            font-size:32px;
+
+            margin-bottom:10px;
+
+            animation:rgbText 5s linear infinite;
+        }
+
+        .subtitle{
+
+            color:#dcdcdc;
+
+            font-size:14px;
+
+            margin-bottom:25px;
+        }
+
+        input{
+
+            width:100%;
+
+            padding:14px;
+
+            border:none;
+
+            outline:none;
+
+            border-radius:12px;
+
+            background:rgba(255,255,255,0.12);
+
+            color:white;
+
+            font-size:15px;
+
+            transition:0.3s;
+        }
+
+        input:focus{
+
+            background:rgba(255,255,255,0.18);
+
+            box-shadow:0 0 15px cyan;
+        }
+
+        input::placeholder{
+            color:#ddd;
+        }
+
+        button{
+
+            width:100%;
+
+            margin-top:18px;
+
+            padding:14px;
+
+            border:none;
+
+            border-radius:12px;
+
+            background:linear-gradient(
+                135deg,
+                cyan,
+                #00bfff
+            );
+
+            color:#111;
+
+            font-size:16px;
+
+            font-weight:600;
+
+            cursor:pointer;
+
+            transition:0.3s;
+        }
+
+        button:hover{
+
+            transform:scale(1.03);
+
+            box-shadow:0 0 20px cyan;
+        }
+
+        .recommend-box{
+
+            margin-top:30px;
+        }
+
+        .recommend-box h2{
+
+            color:cyan;
+
+            font-size:22px;
+
+            margin-bottom:20px;
+        }
+
+        ul{
+            padding:0;
+        }
+
+        li{
+
+            list-style:none;
+
+            margin-bottom:12px;
+
+            padding:14px;
+
+            border-radius:12px;
+
+            background:rgba(255,255,255,0.1);
+
+            color:white;
+
+            font-size:17px;
+
+            transition:0.3s;
+
+            border-left:4px solid cyan;
+        }
+
+        li:hover{
+
+            transform:translateX(5px);
+
+            background:rgba(255,255,255,0.18);
+        }
+
+        .footer{
+
+            margin-top:20px;
+
+            font-size:14px;
+
+            font-weight:600;
+
+            animation:rgbFooter 4s linear infinite;
+        }
+
+        @keyframes rgbFooter{
+
+            0%{
+                color:red;
+                text-shadow:0 0 10px red;
+            }
+
+            25%{
+                color:cyan;
+                text-shadow:0 0 10px cyan;
+            }
+
+            50%{
+                color:lime;
+                text-shadow:0 0 10px lime;
+            }
+
+            75%{
+                color:yellow;
+                text-shadow:0 0 10px yellow;
+            }
+
+            100%{
+                color:magenta;
+                text-shadow:0 0 10px magenta;
+            }
+        }
+
+        @keyframes rgbText{
+
+            0%{
+                color:#ff0080;
+                text-shadow:0 0 10px #ff0080;
+            }
+
+            25%{
+                color:cyan;
+                text-shadow:0 0 10px cyan;
+            }
+
+            50%{
+                color:lime;
+                text-shadow:0 0 10px lime;
+            }
+
+            75%{
+                color:yellow;
+                text-shadow:0 0 10px yellow;
+            }
+
+            100%{
+                color:#ff0080;
+                text-shadow:0 0 10px #ff0080;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🎬 AI Movie Recommendation</h1>
+
+    <p class="subtitle">
+        Find movies based on your favorite genre
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <input
+            type="text"
+            name="genre"
+            placeholder="Enter Genre (Sci-Fi, Action, Romance...)"
+        >
+
+        <button type="submit">
+            🚀 Recommend Movies
+        </button>
+
+    </form>
+
+    {% if genre %}
+
+    <div class="recommend-box">
+
+        <h2>
+            Recommended Movies for "{{ genre }}"
+        </h2>
+
+        <ul>
+
+            {% for movie in recommendations %}
+
+                <li>
+                    🎥 {{ movie.title }}
+                </li>
+
+            {% empty %}
+
+                <li>
+                    No movies found
+                </li>
+
+            {% endfor %}
+
+        </ul>
+
+    </div>
+
+    {% endif %}
+
+    <div class="footer">
+        Built with Django By Harapriya
+    </div>
+
+</div>
+
+</body>
+</html>
